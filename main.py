@@ -3,11 +3,13 @@
 # PROGRAM UTAMA SISTEM LAB-KIT
 # ==========================================
 
+
+import json
+from pathlib import Path
+
 from labkit.validation import validate_input
 from labkit.planner import search_plan, replan
 from labkit.explanation import explain_plan, explain_no_plan
-
-
 # ==========================================
 # DATA 10 SKENARIO PENGUJIAN
 # ==========================================
@@ -123,6 +125,35 @@ TEST_CASES = {
         "mode": "replanning"
     }
 }
+
+# ==========================================
+# MEMBACA DATASET JSON
+# ==========================================
+
+def load_dataset():
+    # Menentukan lokasi file dataset.json
+    file_path = Path(__file__).parent / "data" / "dataset.json"
+
+    # Membuka dan membaca file JSON
+    with open(file_path, "r", encoding="utf-8") as file:
+        dataset = json.load(file)
+
+    return dataset
+
+
+# Mengambil data dari dataset.json
+DATASET = load_dataset()
+
+# Memperbarui data skenario 1-6 menggunakan dataset
+for item in DATASET:
+    number = item["case_id"].replace("L", "")
+
+    if number in TEST_CASES:
+        TEST_CASES[number]["data"] = {
+            key: value
+            for key, value in item.items()
+            if key != "case_id"
+        }
 
 
 # ==========================================
