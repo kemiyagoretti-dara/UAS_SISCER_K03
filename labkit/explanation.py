@@ -62,23 +62,45 @@ def explain_plan(plan, data):
         print("Biaya:", action.cost)
 
 
+
 def explain_no_plan(data):
-    """Menjelaskan alasan sistem tidak menemukan rencana."""
+    """Menjelaskan seluruh penyebab kegagalan perencanaan."""
 
-    # Memeriksa penyebab kegagalan perencanaan
+    reasons = []
+
+    # Memeriksa otorisasi
     if data.get("authorized") != 1:
-        return "UNAUTHORIZED: Pengguna tidak memiliki otorisasi."
+        reasons.append(
+            "UNAUTHORIZED: Pengguna tidak memiliki otorisasi."
+        )
 
+    # Memeriksa ketersediaan display
     if (
         data.get("primary_display_ok") != 1
         and data.get("backup_display_ok") != 1
     ):
-        return "DISPLAY_UNAVAILABLE: Layar utama dan cadangan tidak tersedia."
+        reasons.append(
+            "DISPLAY_UNAVAILABLE: "
+            "Layar utama dan cadangan tidak tersedia."
+        )
 
+    # Memeriksa jaringan
     if data.get("network_ok") != 1:
-        return "NETWORK_UNAVAILABLE: Jaringan tidak tersedia."
+        reasons.append(
+            "NETWORK_UNAVAILABLE: Jaringan tidak tersedia."
+        )
 
+    # Memeriksa kit praktikum
     if data.get("kit_available") != 1:
-        return "KIT_UNAVAILABLE: Kit praktikum tidak tersedia."
+        reasons.append(
+            "KIT_UNAVAILABLE: Kit praktikum tidak tersedia."
+        )
 
-    return "NO_PLAN: Tidak ditemukan rencana yang memenuhi seluruh persyaratan."
+    # Mengembalikan seluruh penyebab
+    if reasons:
+        return "\n".join(reasons)
+
+    return (
+        "NO_PLAN: Tidak ditemukan rencana "
+        "yang memenuhi seluruh persyaratan."
+    )

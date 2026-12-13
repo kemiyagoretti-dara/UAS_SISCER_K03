@@ -3,15 +3,16 @@
 # PROGRAM UTAMA SISTEM LAB-KIT
 # ==========================================
 
-
 import json
 from pathlib import Path
 
 from labkit.validation import validate_input
 from labkit.planner import search_plan, replan
 from labkit.explanation import explain_plan, explain_no_plan
+
+
 # ==========================================
-# DATA 10 SKENARIO PENGUJIAN
+# DATA 11 SKENARIO PENGUJIAN
 # ==========================================
 
 TEST_CASES = {
@@ -123,18 +124,29 @@ TEST_CASES = {
             "kit_available": 1
         },
         "mode": "replanning"
+    },
+    "11": {
+        "name": "T5 - Konflik beberapa kendala sekaligus",
+        "data": {
+            "authorized": 0,
+            "primary_display_ok": 0,
+            "backup_display_ok": 0,
+            "network_ok": 0,
+            "kit_available": 0
+        },
+        "mode": "initial"
     }
 }
+
 
 # ==========================================
 # MEMBACA DATASET JSON
 # ==========================================
 
 def load_dataset():
-    # Menentukan lokasi file dataset.json
+
     file_path = Path(__file__).parent / "data" / "dataset.json"
 
-    # Membuka dan membaca file JSON
     with open(file_path, "r", encoding="utf-8") as file:
         dataset = json.load(file)
 
@@ -146,14 +158,95 @@ DATASET = load_dataset()
 
 # Memperbarui data skenario 1-6 menggunakan dataset
 for item in DATASET:
+
     number = item["case_id"].replace("L", "")
 
-    if number in TEST_CASES:
+    if number in TEST_CASES and number in ["1", "2", "3", "4", "5", "6"]:
+
         TEST_CASES[number]["data"] = {
             key: value
             for key, value in item.items()
             if key != "case_id"
         }
+
+
+# ==========================================
+# INPUT MANUAL PENGGUNA
+# ==========================================
+
+def run_manual_test():
+
+    print("\n================================")
+    print("INPUT MANUAL KONDISI LAB-KIT")
+    print("================================")
+
+    print("Masukkan nilai 1 atau 0.")
+    print("1 = tersedia / ya")
+    print("0 = tidak tersedia / tidak")
+    print("Tekan ENTER jika data belum diketahui.")
+
+    fields = [
+        "authorized",
+        "primary_display_ok",
+        "backup_display_ok",
+        "network_ok",
+        "kit_available"
+    ]
+
+    data = {}
+
+    for field in fields:
+
+        value = input(f"{field}: ").strip()
+
+        if value == "":
+            data[field] = None
+
+        else:
+            try:
+                data[field] = int(value)
+
+            except ValueError:
+                data[field] = value
+
+    print("\nData yang dimasukkan:")
+
+    for key, value in data.items():
+        print(f"{key}: {value}")
+
+    # Validasi input
+    valid, message = validate_input(data)
+
+    print("\nValidasi:", message)
+
+    if not valid:
+
+        print("\nStatus: NOT READY")
+        print("Pencarian rencana tidak dilakukan.")
+        return
+
+    # Perencanaan awal
+    print("\nMode: PERENCANAAN AWAL")
+
+    plan, total_cost = search_plan(data)
+
+    if plan is not None:
+
+        print("\nStatus: READY")
+        print("\nUrutan aksi:")
+
+        for i, action in enumerate(plan, start=1):
+            print(f"{i}. {action}")
+
+        print("\nTotal biaya:", total_cost)
+
+        explain_plan(plan, data)
+
+    else:
+
+        print("\nStatus: NOT READY")
+        print("Alasan:", explain_no_plan(data))
+        print("Tidak ditemukan rencana.")
 
 
 # ==========================================
@@ -170,6 +263,7 @@ def show_menu():
     for number, test in TEST_CASES.items():
         print(f"{number}. {test['name']}")
 
+    print("12. Input kondisi LAB-KIT secara manual")
     print("0. Keluar")
     print("--------------------------")
 
@@ -194,6 +288,7 @@ def run_test(number):
     print("\nValidasi:", message)
 
     if not valid:
+
         print("\nStatus: NOT READY")
         print("Pencarian rencana tidak dilakukan.")
         return
@@ -284,17 +379,24 @@ def main():
 
         show_menu()
 
-        choice = input("Pilih pengujian (0-10): ").strip()
+        choice = input("Pilih pengujian (0-12): ").strip()
 
         if choice == "0":
+
             print("\nProgram selesai. Terima kasih!")
             break
 
-        if choice not in TEST_CASES:
-            print("\nPilihan tidak valid. Silakan pilih 0-10.")
-            continue
+        elif choice == "12":
 
-        run_test(choice)
+            run_manual_test()
+
+        elif choice in TEST_CASES:
+
+            run_test(choice)
+
+        else:
+
+            print("\nPilihan tidak valid. Silakan pilih 0-12.")
 
 
 # ==========================================
