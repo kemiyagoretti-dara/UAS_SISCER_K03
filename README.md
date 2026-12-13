@@ -4,7 +4,7 @@
 ## 1. Identitas Proyek
 
 - **Nama Proyek:** LAB-KIT (Laboratory Preparation Planning Agent)
-- **Kelompok:** 4
+- **Kelompok:** 3
 - **Kasus:** K03 – LAB-KIT
 - **Mata Kuliah:** Sistem Cerdas
 - **Universitas:** Universitas Sanata Dharma
